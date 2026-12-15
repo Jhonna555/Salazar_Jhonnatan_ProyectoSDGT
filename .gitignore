@@ -1,0 +1,36 @@
+# Gradle
+.gradle/
+build/
+out/
+
+# Visual Studio Code
+.vscode/
+
+# Archivos compilados
+*.class
+
+# Librerias necesarias
+*.jar
+!lib/Registry.jar
+
+# Registros y archivos temporales
+*.log
+*.log.*
+*.lck
+*.tmp
+
+# Almacenamiento local
+tasks.bin
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Archivos temporales de Office
+~$*

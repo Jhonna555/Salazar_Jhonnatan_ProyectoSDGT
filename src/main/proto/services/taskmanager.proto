@@ -1,0 +1,80 @@
+
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "service";
+option java_outer_classname = "TaskManagerProto";
+
+package services;
+
+// Sistema Distribuido de Gestion de Tareas - SDGT
+// Autor: Jhonnatan Salazar
+
+service TaskManager {
+
+    // Crear una nueva tarea
+    rpc createTask (CreateTaskRequest)
+        returns (CreateTaskResponse) {}
+
+    // Listar las tareas de un usuario
+    rpc listTasks (ListTasksRequest)
+        returns (ListTasksResponse) {}
+
+    // Marcar una tarea como completada
+    rpc completeTask (CompleteTaskRequest)
+        returns (CompleteTaskResponse) {}
+}
+
+// Estructura de una tarea
+message Task {
+
+    string id = 1;
+    string user = 2;
+    string title = 3;
+    bool completed = 4;
+}
+
+// Solicitud para crear una tarea
+message CreateTaskRequest {
+
+    string user = 1;
+    string title = 2;
+    string requestId = 3;
+}
+
+// Respuesta de creacion
+message CreateTaskResponse {
+
+    bool isSuccess = 1;
+    Task task = 2;
+    string error = 3;
+}
+
+// Solicitud para listar tareas
+message ListTasksRequest {
+
+    string user = 1;
+}
+
+// Respuesta con una lista de tareas
+message ListTasksResponse {
+
+    bool isSuccess = 1;
+    repeated Task tasks = 2;
+    string error = 3;
+}
+
+// Solicitud para completar una tarea
+message CompleteTaskRequest {
+
+    string user = 1;
+    string taskId = 2;
+}
+
+// Respuesta de finalizacion
+message CompleteTaskResponse {
+
+    bool isSuccess = 1;
+    Task task = 2;
+    string error = 3;
+}

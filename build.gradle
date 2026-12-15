@@ -1,0 +1,159 @@
+
+plugins {
+    id 'java'
+    id 'com.google.protobuf' version '0.9.4'
+}
+
+description = 'Sistema Distribuido de Gestion de Tareas - SDGT'
+
+group = 'ec.edu.uide'
+version = '1.0.0'
+
+// Compatibilidad con Windows y Debian
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+// Repositorio de dependencias
+repositories {
+    mavenCentral()
+}
+
+// Dependencias del proyecto
+dependencies {
+    implementation files('lib/Registry.jar')
+
+    implementation 'org.json:json:20200518'
+
+    implementation 'io.grpc:grpc-netty-shaded:1.33.1'
+    implementation 'io.grpc:grpc-protobuf:1.33.1'
+    implementation 'io.grpc:grpc-stub:1.33.1'
+
+    implementation 'com.google.protobuf:protobuf-java:3.13.0'
+
+    compileOnly 'javax.annotation:javax.annotation-api:1.3.2'
+}
+
+// Generacion de codigo Protocol Buffers y gRPC
+protobuf {
+    protoc {
+        artifact = 'com.google.protobuf:protoc:3.13.0'
+    }
+
+    plugins {
+        grpc {
+            artifact = 'io.grpc:protoc-gen-grpc-java:1.33.1'
+        }
+    }
+
+    generateProtoTasks {
+        all().configureEach {
+            plugins {
+                grpc {}
+            }
+        }
+    }
+}
+
+// Configuracion de argumentos
+def registryHost = project.findProperty('registryHost') ?: 'localhost'
+def protobufPort = project.findProperty('protobufPort') ?: '9000'
+def jsonPort = project.findProperty('jsonPort') ?: '9001'
+def grpcPort = project.findProperty('grpcPort') ?: '9002'
+
+def serviceHost = project.findProperty('serviceHost') ?: 'localhost'
+def servicePort = project.findProperty('servicePort') ?: '8000'
+def nodeName = project.findProperty('nodeName') ?: 'NodoSDGT'
+
+def message = project.findProperty('message') ?: 'Hola desde SDGT'
+def regOn = project.findProperty('regOn') ?: 'false'
+
+// Modo automatico del cliente
+def auto = project.findProperty('auto') ?: '0'
+
+// Servidor Registry original
+tasks.register('runRegistryServer', JavaExec) {
+    group = 'registry'
+    description = 'Ejecuta el servidor de registro original'
+
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass.set('registry.Server')
+
+    args protobufPort, jsonPort, grpcPort
+}
+
+// Comando solicitado por el docente
+tasks.register('runRegistry') {
+    group = 'registry'
+    description = 'Ejecuta el Registry del sistema SDGT'
+
+    dependsOn 'runRegistryServer'
+}
+
+// Ejemplo original de descubrimiento
+tasks.register('runDiscovery', JavaExec) {
+    group = 'registry'
+    description = 'Ejecuta el ejemplo de descubrimiento'
+
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass.set('test.DiscoveryServers')
+}
+
+// Prueba original de registro JSON
+tasks.register('testJsonRegistration', JavaExec) {
+    group = 'registry'
+    description = 'Ejecuta la prueba de registro JSON'
+
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass.set('test.TestJson')
+}
+
+// Prueba original de registro Protobuf
+tasks.register('testProtobufRegistration', JavaExec) {
+    group = 'registry'
+    description = 'Ejecuta la prueba de registro Protobuf'
+
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass.set('test.TestProtobuf')
+}
+
+// Ejecucion del nodo de servicios gRPC
+tasks.register('runNode', JavaExec) {
+    group = 'application'
+    description = 'Ejecuta un nodo de servicios gRPC'
+
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass.set('example.grpcclient.Node')
+
+    args registryHost,
+         grpcPort,
+         serviceHost,
+         servicePort,
+         nodeName,
+         regOn
+}
+
+// Ejecucion del cliente gRPC
+tasks.register('runClient', JavaExec) {
+    group = 'application'
+    description = 'Ejecuta el cliente gRPC interactivo o automatico'
+
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass.set('example.grpcclient.EchoClient')
+
+    standardInput = System.in
+
+    args serviceHost,
+         servicePort,
+         registryHost,
+         grpcPort,
+         message,
+         regOn,
+         auto
+}
